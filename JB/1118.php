@@ -2,9 +2,10 @@
 /**
  * 解析接口聚合 - 由油猴脚本转换
  * 脚本来源：scriptcat.org 1118
- * 原脚本名：文库下载器|百度网盘直链解析下载|全网VIP视频解析无广告播放，全网独创自由选择自动解析接口|短视频无水印下载|淘宝、天
+ * 原脚本名：文库下载器|百度网盘直链解析下载|全网VIP视频解析无广告播放，全网独创自由选择自动解析接口|短视频无水印下载|淘宝、天猫、京东优惠券查询|更多功能持续更新中
+ * 脚本版本：v1.68
  *
- * 已剔除失效接口，仅保留实测可用解析源。
+ * 已剔除失效接口，按脚本最新列表实测后保留 6 个可用解析源。
  *
  * 用法：/1118.php?url=<官方视频页地址>
  * 返回：{"code":200,"msg":"success","url":"...","title":"...","ext":"m3u8|mp4|player"}
@@ -26,9 +27,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 // 实测可用的解析接口（按优先级：可返回直链的排前）
 const APIS = [
         "http://47.99.158.118/video-crack/v2/parse?content=",
-        "https://www.yemu.xyz/?url=",
         "https://jx.m3u8.tv/jiexi/?url=",
-        "https://www.playm3u8.cn/jiexi.php?url="
+        "https://www.yemu.xyz/?url=",
+        "https://jx.dj6u.com/?url=",
+        "https://jx.aidouer.net/?url=",
+        "https://www.ckplayer.vip/jiexi/?url="
     ];
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';

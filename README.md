@@ -2,7 +2,7 @@
 
 官解取流接口（PHP 单文件）。输入官方视频站播放页地址或片名，返回可直接播放的 m3u8 直链。
 
-- 当前版本：**v0.0.4**
+- 当前版本：**v0.0.5**
 - 运行环境：PHP 7.4+（需 curl、json 扩展）
 - 主文件：[`1.php`](1.php)、[`JB/`](JB/)（油猴脚本转换的解析接口集合）
 
@@ -73,7 +73,7 @@ curl 'http://127.0.0.1:8897/1.php?url=%E6%B3%B0%E5%9D%A6%E5%B0%BC%E5%85%8B%E5%8F
 
 ## JB 解析接口集合
 
-`JB/` 目录由 scriptcat.org 上的 190 个油猴脚本批量转换而来，剔除全部失效解析源后，保留 **19 个实测可用**的接口。
+`JB/` 目录由 scriptcat.org 上的 190 个油猴脚本批量转换而来。v0.0.5 已按 19 个脚本的最新版本重新提取解析源并逐个实测，剔除失效源后保留 **19 个接口**。
 
 ```
 GET /JB/<脚本ID>.php?url=<官方视频页地址>
@@ -92,11 +92,16 @@ GET /JB/<脚本ID>.php?url=<官方视频页地址>
 
 `JB/index.php` 是索引页，列出全部接口；访问 `/JB/?url=...` 会用第一个接口自动解析。
 
-可用解析源（实测）：`video-crack`（可返回直链）、`bfq.txnp.cn`、`wsyzy.vip`、`free.maccms.xyz`、`v.jiasu7.top`、`jx.77flv.cc`、`www.yemu.xyz`、`jx.m3u8.tv`、`www.playm3u8.cn`。
+可用解析源（实测）：`video-crack`（可返回直链）、`jx.m3u8.tv`、`jx.xmflv.com`、`jx.aidouer.net`、`jx.dj6u.com`、`jx.618g.com`、`jx.yangtu.top`、`jx.77flv.cc`、`jx.hls.one`、`jx.pianku.online`、`jx.lxyy.club`、`jx.xymp4.cc`、`jx.dmflv.cc`、`jx.789jiexi.com`、`jiexi.789jiexi.com`、`jiexi.789jiexi.icu`、`jiexi.site`、`yparse.ik9.cc`、`jx.yparse.com`、`bd.jx.cn`、`bfq.txnp.cn`、`aibox.eu.org`、`svip.qlplayer.cyou`、`jsap.attakids.com`、`api.qianqi.net`、`www.ckplayer.vip`、`www.ckmov.vip`、`www.8090g.cn`、`www.playm3u8.cn`、`www.yemu.xyz`、`free.maccms.xyz`、`lecurl.cn`。
 
 > 第三方解析接口稳定性较差，`ext=player` 为常态；接口失效时返回播放器页仍可能不可播，属上游问题。
 
 ## 更新日志
+
+### v0.0.5 202612050739
+- 按 scriptcat.org 对应脚本的最新版本重新提取解析源，并逐个实测，剔除失效源。
+- 每个接口最多保留 6 个当前可用解析源，可返回直链的排前；`JB/index.php` 的脚本名与源数量同步刷新。
+- `JB/` 各文件补充脚本版本号标注，便于追溯来源。
 
 ### v0.0.4 202612050730
 - 修复标题清洗时 `trim()` 按字节截断 UTF-8 字符（如「所」）导致接口返回空响应的问题。

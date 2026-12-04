@@ -3,8 +3,9 @@
  * 解析接口聚合 - 由油猴脚本转换
  * 脚本来源：scriptcat.org 5716
  * 原脚本名：全网VIP视频解析助手
+ * 脚本版本：v1.0.0
  *
- * 已剔除失效接口，仅保留实测可用解析源。
+ * 已剔除失效接口，按脚本最新列表实测后保留 3 个可用解析源。
  *
  * 用法：/5716.php?url=<官方视频页地址>
  * 返回：{"code":200,"msg":"success","url":"...","title":"...","ext":"m3u8|mp4|player"}
@@ -25,7 +26,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 
 // 实测可用的解析接口（按优先级：可返回直链的排前）
 const APIS = [
-        "https://jx.m3u8.tv/jiexi/?url="
+        "https://jx.m3u8.tv/jiexi/?url=",
+        "https://jx.xmflv.com/?url=",
+        "https://jx.aidouer.net/?url="
     ];
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';

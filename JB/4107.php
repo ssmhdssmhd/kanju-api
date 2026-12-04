@@ -3,8 +3,9 @@
  * 解析接口聚合 - 由油猴脚本转换
  * 脚本来源：scriptcat.org 4107
  * 原脚本名：全网VIP视频免费解析去广告【最新3.2】
+ * 脚本版本：v3.2.11
  *
- * 已剔除失效接口，仅保留实测可用解析源。
+ * 已剔除失效接口，按脚本最新列表实测后保留 6 个可用解析源。
  *
  * 用法：/4107.php?url=<官方视频页地址>
  * 返回：{"code":200,"msg":"success","url":"...","title":"...","ext":"m3u8|mp4|player"}
@@ -25,8 +26,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 
 // 实测可用的解析接口（按优先级：可返回直链的排前）
 const APIS = [
+        "https://aibox.eu.org/?url=",
+        "https://jx.lxyy.club/index.php?url=",
         "https://bfq.txnp.cn/player?url=",
-        "https://wsyzy.vip/m3u8/?url=",
+        "https://jiexi.789jiexi.com/?url=",
+        "https://bd.jx.cn/?url=",
         "https://free.maccms.xyz/?url="
     ];
 

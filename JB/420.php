@@ -2,9 +2,10 @@
 /**
  * 解析接口聚合 - 由油猴脚本转换
  * 脚本来源：scriptcat.org 420
- * 原脚本名：吴道友超帅，全网VIP视频免费破解去广告、全网音乐直接下载、知乎增强、百度网盘直接下载等多功能工具箱，功能可独立开关。长
+ * 原脚本名：吴道友超帅，全网VIP视频免费破解去广告、全网音乐直接下载、知乎增强、百度网盘直接下载等多功能工具箱，功能可独立开关。长期更新，放心使用。v5.2
+ * 脚本版本：v5.2.5
  *
- * 已剔除失效接口，仅保留实测可用解析源。
+ * 已剔除失效接口，按脚本最新列表实测后保留 6 个可用解析源。
  *
  * 用法：/420.php?url=<官方视频页地址>
  * 返回：{"code":200,"msg":"success","url":"...","title":"...","ext":"m3u8|mp4|player"}
@@ -25,8 +26,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 
 // 实测可用的解析接口（按优先级：可返回直链的排前）
 const APIS = [
-        "https://jx.m3u8.tv/jiexi/?url=",
-        "https://www.playm3u8.cn/jiexi.php?url="
+        "https://jx.aidouer.net/?url=",
+        "https://api.qianqi.net/vip/?url=",
+        "https://jx.618g.com/?url=",
+        "https://www.ckplayer.vip/jiexi/?url=",
+        "https://www.ckmov.vip/api.php?url=",
+        "https://lecurl.cn/?url="
     ];
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';

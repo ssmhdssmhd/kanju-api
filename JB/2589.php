@@ -2,9 +2,10 @@
 /**
  * 解析接口聚合 - 由油猴脚本转换
  * 脚本来源：scriptcat.org 2589
- * 原脚本名：全网VIP视频免费破解去广告、【百度文库】破解|可复制下载、全网音乐直接下载、短视频去水印下载:支持抖音、快手等、知乎使
+ * 原脚本名：全网VIP视频免费破解去广告、【百度文库】破解|可复制下载、全网音乐直接下载、短视频去水印下载:支持抖音、快手等、知乎使用增强、CSDN使用增强等多功能脚本
+ * 脚本版本：v1.0.2
  *
- * 已剔除失效接口，仅保留实测可用解析源。
+ * 已剔除失效接口，按脚本最新列表实测后保留 6 个可用解析源。
  *
  * 用法：/2589.php?url=<官方视频页地址>
  * 返回：{"code":200,"msg":"success","url":"...","title":"...","ext":"m3u8|mp4|player"}
@@ -25,9 +26,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 
 // 实测可用的解析接口（按优先级：可返回直链的排前）
 const APIS = [
-        "https://www.yemu.xyz/?url=",
-        "https://jx.m3u8.tv/jiexi/?url=",
-        "https://www.playm3u8.cn/jiexi.php?url="
+        "https://jx.yangtu.top/?url=",
+        "https://bd.jx.cn/?url=",
+        "https://www.ckplayer.vip/jiexi/?url=",
+        "https://yparse.ik9.cc/index.php?url=",
+        "https://jiexi.site/?url=",
+        "https://jx.m3u8.tv/jiexi/?url="
     ];
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';

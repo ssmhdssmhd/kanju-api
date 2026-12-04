@@ -2,9 +2,10 @@
 /**
  * 解析接口聚合 - 由油猴脚本转换
  * 脚本来源：scriptcat.org 52
- * 原脚本名：懒人专用，全网VIP视频免费破解去广告、全网音乐直接下载、知乎增强、短视频无水印下载、百度网盘直接下载等多功能工具箱，功
+ * 原脚本名：懒人专用，全网VIP视频免费破解去广告、全网音乐直接下载、知乎增强、短视频无水印下载、百度网盘直接下载等多功能工具箱，功能可独立开关。长期更新，放心使用。v6
+ * 脚本版本：v6.8.1
  *
- * 已剔除失效接口，仅保留实测可用解析源。
+ * 已剔除失效接口，按脚本最新列表实测后保留 6 个可用解析源。
  *
  * 用法：/52.php?url=<官方视频页地址>
  * 返回：{"code":200,"msg":"success","url":"...","title":"...","ext":"m3u8|mp4|player"}
@@ -26,8 +27,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 // 实测可用的解析接口（按优先级：可返回直链的排前）
 const APIS = [
         "http://47.99.158.118/video-crack/v2/parse?content=",
-        "https://jx.m3u8.tv/jiexi/?url=",
-        "https://www.playm3u8.cn/jiexi.php?url="
+        "https://jx.aidouer.net/?url=",
+        "https://jsap.attakids.com/?url=",
+        "https://jx.dj6u.com/?url=",
+        "https://jx.yangtu.top/?url=",
+        "https://api.qianqi.net/vip/?url="
     ];
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';

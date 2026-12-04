@@ -3,8 +3,9 @@
  * 解析接口聚合 - 由油猴脚本转换
  * 脚本来源：scriptcat.org 2149
  * 原脚本名：【黑猫警长】全网VIP视频免费解析，视频自动跳过广告，高清电视频道免费看
+ * 脚本版本：v1.6.4
  *
- * 已剔除失效接口，仅保留实测可用解析源。
+ * 已剔除失效接口，按脚本最新列表实测后保留 6 个可用解析源。
  *
  * 用法：/2149.php?url=<官方视频页地址>
  * 返回：{"code":200,"msg":"success","url":"...","title":"...","ext":"m3u8|mp4|player"}
@@ -25,8 +26,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 
 // 实测可用的解析接口（按优先级：可返回直链的排前）
 const APIS = [
+        "https://jx.m3u8.tv/jiexi/?url=",
+        "https://jx.xmflv.com/?url=",
+        "https://jx.aidouer.net/?url=",
         "https://www.yemu.xyz/?url=",
-        "https://jx.m3u8.tv/jiexi/?url="
+        "https://api.qianqi.net/vip/?url=",
+        "https://www.ckplayer.vip/jiexi/?url="
     ];
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
