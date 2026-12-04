@@ -215,6 +215,20 @@ function split_title(string $title): array
         $ep = (int) $m[1];
     }
     $name = preg_replace('/(?:第\s*\d{1,4}\s*[集话話期]|[\s_-]\d{1,4}\s*$)/u', '', $title);
+    // 去掉「-电视剧全集-完整版视频」这类描述性后缀，避免把整串当成剧名去搜索
+    $segs = preg_split('/\s*[-_—|]\s*/u', $name);
+    $descRe = '/^(?:(?:电视剧|电影|综艺|动漫|纪录片|短剧)\s*)?(?:(?:全集|完整版|高清|超清|蓝光|视频|在线观看|免费观看|高清完整版)\s*)+$/u';
+    while (is_array($segs) && count($segs) > 1) {
+        $last = trim((string) end($segs));
+        if ($last === '' || preg_match($descRe, $last)) {
+            array_pop($segs);
+        } else {
+            break;
+        }
+    }
+    if (is_array($segs) && $segs) {
+        $name = trim(implode('-', $segs), "-_—| \t");
+    }
     return [trim((string) $name), $ep];
 }
 
