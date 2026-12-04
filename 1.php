@@ -81,7 +81,6 @@ function http_request(string $method, string $url, array $headers = [], ?string 
     if ($resp === false) {
         return [0, curl_error($ch)];
     }
-    curl_close($ch);
     return [$status, (string) $resp];
 }
 
@@ -200,7 +199,7 @@ function page_title(string $url): array
     }
 
     $title = html_entity_decode(trim(strip_tags($title)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-    $title = preg_replace('/[【\[][^】\]]*(腾讯视频|爱奇艺|优酷|芒果|哔哩哔哩|B站)[】\]]/u', '', $title);
+    $title = preg_replace('/[【\[][^】\]]*(腾讯视频|爱奇艺|优酷|芒果TV|哔哩哔哩|B站|普通话版|国语版|粤语版|日语版|英语版|双语版|会员版|抢先版)[^】\]]*[】\]]/u', '', $title);
     $title = preg_replace('/(在线观看|高清完整版|免费观看|-?\s*(腾讯视频|爱奇艺|优酷|芒果TV|哔哩哔哩)).*$/u', '', $title);
     return [trim((string) $title), $html];
 }
@@ -227,7 +226,8 @@ function split_title(string $title): array
         }
     }
     if (is_array($segs) && $segs) {
-        $name = trim(implode('-', $segs), "-_—| \t");
+        // 用正则做 UTF-8 安全 trim；trim() 按字节处理，会截断以 0x80/0x94 结尾的汉字
+        $name = preg_replace('/^[\s\-_—|]+|[\s\-_—|]+$/u', '', implode('-', $segs));
     }
     return [trim((string) $name), $ep];
 }
@@ -304,6 +304,15 @@ function find_episode(string $variantId, int $ep): array
 }
 
 
+/** 以直链实际后缀校正 ext，避免 kind 与实际格式不一致 */
+function media_ext(string $url, string $fallback): string
+{
+    if (preg_match('/\.(m3u8|mp4|flv)(?:[?#]|$)/i', $url, $m)) {
+        return strtolower($m[1]);
+    }
+    return $fallback;
+}
+
 /** 线路权重：清晰度高的优先 */
 function line_weight(string $label): int
 {
@@ -369,10 +378,10 @@ function resolve_url(string $token, string $wantLine, bool &$needLogin): ?array
         }
         $label = (string) ($line['label'] ?? '');
         if ($kind === 'm3u8' || str_contains($url, '.m3u8')) {
-            return [$url, 'm3u8', $label];
+            return [$url, media_ext($url, 'm3u8'), $label];
         }
         if ($fallback === null) {
-            $fallback = [$url, $kind !== '' ? $kind : 'mp4', $label];
+            $fallback = [$url, media_ext($url, $kind !== '' ? $kind : 'mp4'), $label];
         }
     }
     if ($fallback !== null) {
@@ -393,7 +402,8 @@ function resolve_url(string $token, string $wantLine, bool &$needLogin): ?array
                 $url  = (string) ($res['line']['url'] ?? '');
                 $kind = (string) ($res['line']['url_kind'] ?? '');
                 if (($status === 201 || $status === 200) && preg_match('#^https?://#i', $url)) {
-                    return [$url, $kind === 'm3u8' || str_contains($url, '.m3u8') ? 'm3u8' : ($kind ?: 'mp4'), $label];
+                    $kind = $kind === 'm3u8' || str_contains($url, '.m3u8') ? 'm3u8' : ($kind ?: 'mp4');
+                    return [$url, media_ext($url, $kind), $label];
                 }
             }
         }
