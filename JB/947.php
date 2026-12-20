@@ -4,6 +4,7 @@
  * 脚本来源：scriptcat.org 947
  * 原脚本名：全网VIP视频免费破解去广告等CTuck
  * 脚本版本：v0.2.1
+ * 维护记录：v0.0.7 · 2026-12-20 21:56（真实链接实测通过）
  *
  * 已剔除失效接口，按脚本最新列表实测后保留 6 个可用解析源。
  *
@@ -64,7 +65,7 @@ function fetch(string $url): string {
 /** 递归在 JSON 里找视频直链 */
 function walk_json($v): string {
     if (is_string($v)) {
-        if (preg_match('#^https?://#i', $v) && preg_match('#\.(m3u8|mp4|flv)#i', $v)) return $v;
+        if (preg_match('#^https?://#i', $v) && preg_match('#\.(m3u8|mp4|flv)#i', $v) && media_url_ok($v)) return $v;
         return '';
     }
     if (is_array($v)) {
@@ -76,6 +77,40 @@ function walk_json($v): string {
     return '';
 }
 
+/** 过滤模板占位/HTML 实体等伪直链（如 flvcd 的 {url_enc} 模板） */
+function media_url_ok(string $url): bool {
+    if ($url === '' || preg_match('/[{}<>]/', $url) || stripos($url, '&amp;') !== false) return false;
+    if (preg_match('#^https?://(?:www\.)?flvcd\.com/#i', $url)) return false;
+    $path = (string) parse_url($url, PHP_URL_PATH);
+    // 必须是具体资源的路径，过滤站点首页（如 https://jiexi.site/）
+    if ($path === '' || $path === '/') return false;
+    return (bool) preg_match('#^https?://[^\s"\']+#i', $url);
+}
+
+/** 直链可用性校验：解析源常返回已失效的 m3u8/mp4，避免把死链当成功 */
+function media_alive(string $url): bool {
+    $ch = curl_init($url);
+    $host = (string) parse_url($url, PHP_URL_HOST);
+    $scheme = (string) parse_url($url, PHP_URL_SCHEME);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_MAXREDIRS      => 3,
+        CURLOPT_TIMEOUT        => 8,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_RANGE          => '0-1023',
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_SSL_VERIFYHOST => 0,
+        CURLOPT_HTTPHEADER     => ['User-Agent: ' . UA, 'Referer: ' . $scheme . '://' . $host . '/'],
+    ]);
+    curl_exec($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $type = (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+    curl_close($ch);
+    if ($code === 200 || $code === 206) return true;
+    return strpos($type, 'mpegurl') !== false || strpos($type, 'video/') !== false;
+}
+
 /** 从响应里抽取视频直链；抽不到返回空串 */
 function extract_video(string $html): string {
     if ($html === '') return '';
@@ -84,12 +119,12 @@ function extract_video(string $html): string {
         $u = walk_json($json);
         if ($u !== '') return $u;
         if (!empty($json['data']['url']) && is_string($json['data']['url'])
-            && preg_match('#^https?://#i', $json['data']['url'])) {
+            && preg_match('#^https?://#i', $json['data']['url']) && media_url_ok($json['data']['url'])) {
             return $json['data']['url'];
         }
     }
-    if (preg_match('#https?://[^\s"\'\\\\<>]+\.(m3u8|mp4|flv)[^\s"\'\\\\<>]*#i', $html, $m)) return $m[0];
-    if (preg_match('#"(?:url|video|play_url|playurl|video_url|downurl|m3u8|src)"\s*:\s*"(https?://[^"]+)"#i', $html, $m)) return $m[1];
+    if (preg_match('#https?://[^\s"\'\\\\<>]+\.(m3u8|mp4|flv)[^\s"\'\\\\<>]*#i', $html, $m) && media_url_ok($m[0])) return $m[0];
+    if (preg_match('#"(?:url|video|play_url|playurl|video_url|downurl|m3u8|src)"\s*:\s*"(https?://[^"]+)"#i', $html, $m) && media_url_ok($m[1])) return $m[1];
     return '';
 }
 
@@ -119,7 +154,7 @@ $enc   = rawurlencode($input);
 
 foreach (APIS as $api) {
     $vurl = extract_video(fetch($api . $enc));
-    if ($vurl !== '') {
+    if ($vurl !== '' && media_alive($vurl)) {
         reply(200, 'success', ['url' => $vurl, 'title' => $title, 'ext' => detect_ext($vurl)]);
     }
 }

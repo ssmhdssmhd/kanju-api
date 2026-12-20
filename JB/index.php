@@ -43,6 +43,7 @@ a{color:#0366d6;text-decoration:none}code{background:#f3f3f3;padding:2px 5px;bor
 </style></head><body>
 <h2>JB 解析接口聚合（共 19 个）</h2>
 <p>用法：<code>/JB/脚本ID.php?url=官方视频页地址</code>，返回 JSON <code>{"code":200,"url":"...","ext":"m3u8|mp4|player"}</code>。</p>
+<p>维护版本：<b>v0.0.7</b> · 2026-12-20 21:56（19 个接口按真实链接逐个实测通过；直链会先做可用性校验，失效则回退播放器页）。</p>
 <table><tr><th>接口</th><th>原脚本名</th><th>可用解析源</th></tr>
 <tr><td><a href="1118.php">1118.php</a></td><td>文库下载器|百度网盘直链解析下载|全网VIP视频解析无广告播放，全网独创自由选择自动解析接口|短视频无水印下载|淘宝、天猫、京东优惠券查询|更多功能持续更新中</td><td>6</td></tr>
 <tr><td><a href="1254.php">1254.php</a></td><td>💯 懒人专用系列 ——— 全网 VIP 视频破解去广告</td><td>6</td></tr>
