@@ -177,18 +177,9 @@ function kj_api(string $method, string $path, ?array $payload = null, ?string $c
     return [$status, $data];
 }
 
-/** 抓播放页标题 */
-function page_title(string $url): array
+/** 从 HTML 里提取标题并清理站点后缀 */
+function html_title(string $html): string
 {
-    [$status, $html] = http_request('GET', $url, [
-        'User-Agent: ' . UA_MOBILE,
-        'Accept: text/html,application/xhtml+xml',
-        'Accept-Language: zh-CN,zh;q=0.9',
-    ]);
-    if ($status === 0 || $html === '') {
-        return ['', ''];
-    }
-
     $title = '';
     if (preg_match('/<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)/i', $html, $m)) {
         $title = $m[1];
@@ -201,7 +192,81 @@ function page_title(string $url): array
     $title = html_entity_decode(trim(strip_tags($title)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $title = preg_replace('/[【\[][^】\]]*(腾讯视频|爱奇艺|优酷|芒果TV|哔哩哔哩|B站|普通话版|国语版|粤语版|日语版|英语版|双语版|会员版|抢先版)[^】\]]*[】\]]/u', '', $title);
     $title = preg_replace('/(在线观看|高清完整版|免费观看|-?\s*(腾讯视频|爱奇艺|优酷|芒果TV|哔哩哔哩)).*$/u', '', $title);
-    return [trim((string) $title), $html];
+    return trim((string) $title);
+}
+
+/** 抓播放页标题 */
+function page_title(string $url): array
+{
+    [$status, $html] = http_request('GET', $url, [
+        'User-Agent: ' . UA_MOBILE,
+        'Accept: text/html,application/xhtml+xml',
+        'Accept-Language: zh-CN,zh;q=0.9',
+    ]);
+    if ($status === 0 || $html === '') {
+        return ['', ''];
+    }
+    return [html_title($html), $html];
+}
+
+/**
+ * 腾讯视频标题补全
+ * 桌面端 /x/cover/ 播放页是前端渲染，服务端只返回「腾讯视频」这种空标题，
+ * 这里改用官方标题接口（按 vid）或移动端播放页（vid/cid）取真实片名。
+ */
+function qq_page_title(string $url): string
+{
+    $vid = '';
+    $cid = '';
+    if (preg_match('/[?&]vid=([A-Za-z0-9]+)/', $url, $m)) {
+        $vid = $m[1];
+    }
+    if (preg_match('/[?&]cid=([A-Za-z0-9]+)/', $url, $m)) {
+        $cid = $m[1];
+    }
+    if (preg_match('#/x/cover/([A-Za-z0-9]+)/([A-Za-z0-9]+)\.html#', $url, $m)) {
+        $cid = $m[1];
+        $vid = $m[2];
+    } elseif (preg_match('#/x/cover/([A-Za-z0-9]+)\.html#', $url, $m)) {
+        $cid = $m[1];
+    } elseif (preg_match('#/x/page/([A-Za-z0-9]+)\.html#', $url, $m)) {
+        $vid = $m[1];
+    }
+
+    // 1) 官方标题接口：标题最干净，且不受前端渲染影响
+    if ($vid !== '') {
+        [$status, $raw] = http_request('GET', 'https://node.video.qq.com/x/api/float_vinfo2?vid=' . $vid, [
+            'User-Agent: ' . UA_MOBILE,
+            'Accept: application/json',
+        ]);
+        $data = json_decode($raw, true);
+        if ($status === 200 && is_array($data) && !empty($data['c']['title']) && is_string($data['c']['title'])) {
+            $title = trim(strip_tags((string) $data['c']['title']));
+            if ($title !== '') {
+                return $title;
+            }
+        }
+    }
+
+    // 2) 移动端播放页：桌面地址换成 m.v.qq.com 后再抓 og:title
+    $query = array();
+    if ($vid !== '') {
+        $query[] = 'vid=' . $vid;
+    }
+    if ($cid !== '') {
+        $query[] = 'cid=' . $cid;
+    }
+    if ($query) {
+        [$status, $html] = http_request('GET', 'https://m.v.qq.com/x/m/play?' . implode('&', $query), [
+            'User-Agent: ' . UA_MOBILE,
+            'Accept: text/html,application/xhtml+xml',
+            'Accept-Language: zh-CN,zh;q=0.9',
+        ]);
+        if ($status !== 0 && $html !== '') {
+            return html_title($html);
+        }
+    }
+    return '';
 }
 
 /** 从标题里拆出剧名与集数 */
@@ -355,7 +420,21 @@ function resolve_url(string $token, string $wantLine, bool &$needLogin): ?array
         if ($tries >= MAX_TRIES) {
             break;
         }
-        $ticket = str_replace('resolve://', '', (string) ($line['url'] ?? ''));
+        $label = (string) ($line['label'] ?? '');
+        $raw   = (string) ($line['url'] ?? '');
+        $kind  = (string) ($line['url_kind'] ?? '');
+        // 直链线路（红牛/魔都/新浪等）已经是可播放地址，直接使用；
+        // 只有 resolve:// 票据才需要走 resolve-line 换真实地址，否则会被判成「需要登录」
+        if (strpos($raw, 'resolve://') !== 0 && $kind !== 'resolve_ticket' && preg_match('#^https?://#i', $raw)) {
+            if ($kind === 'm3u8' || strpos($raw, '.m3u8') !== false) {
+                return [$raw, media_ext($raw, 'm3u8'), $label];
+            }
+            if ($fallback === null) {
+                $fallback = [$raw, media_ext($raw, $kind !== '' ? $kind : 'mp4'), $label];
+            }
+            continue;
+        }
+        $ticket = str_replace('resolve://', '', $raw);
         if ($ticket === '') {
             continue;
         }
@@ -364,7 +443,7 @@ function resolve_url(string $token, string $wantLine, bool &$needLogin): ?array
         // 该线路需要登录：先跳过，试试其他公开线路
         if (($res['code'] ?? '') === 'playback_user_session_required') {
             $needLogin = true;
-            $locked[]  = [$ticket, (string) ($line['label'] ?? '')];
+            $locked[]  = [$ticket, $label];
             continue;
         }
         $tries++;
@@ -376,8 +455,7 @@ function resolve_url(string $token, string $wantLine, bool &$needLogin): ?array
         if ($url === '' || !preg_match('#^https?://#i', $url)) {
             continue;
         }
-        $label = (string) ($line['label'] ?? '');
-        if ($kind === 'm3u8' || str_contains($url, '.m3u8')) {
+        if ($kind === 'm3u8' || strpos($url, '.m3u8') !== false) {
             return [$url, media_ext($url, 'm3u8'), $label];
         }
         if ($fallback === null) {
@@ -424,6 +502,15 @@ if ($input === '') {
 $title = $input;
 if (preg_match('#^https?://#i', $input)) {
     [$title] = page_title($input);
+    // 腾讯视频桌面播放页是前端渲染，标题常为空/只剩站点名，改用 vid/cid 补全真实片名
+    $host = strtolower((string) parse_url($input, PHP_URL_HOST));
+    if (($title === '' || preg_match('/^(腾讯视频|爱奇艺|优酷|芒果TV|哔哩哔哩|视频|播放)$/u', $title))
+        && preg_match('/(^|\.)(v\.qq\.com|video\.qq\.com)$/i', $host)) {
+        $qqTitle = qq_page_title($input);
+        if ($qqTitle !== '') {
+            $title = $qqTitle;
+        }
+    }
     if ($title === '') {
         reply(502, '播放页抓取失败，请直接传剧名: /1.php?url=' . rawurlencode('影片名'));
     }
